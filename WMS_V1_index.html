@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111111" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="卫明音乐工作台" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>卫明音乐工作台</title>
+  <style>
+    :root{
+      --bg:#f5f5f7; --card:#ffffff; --text:#111111; --sub:#6e6e73;
+      --line:#e5e5ea; --accent:#111111; --danger:#c62828;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Helvetica Neue",Arial,sans-serif}
+    body{min-height:100vh;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+    header{padding:calc(20px + env(safe-area-inset-top)) 18px 14px}
+    h1{font-size:29px;line-height:1.15;margin:0 0 6px;font-weight:750;letter-spacing:-.6px}
+    .subtitle{color:var(--sub);font-size:14px}
+    main{padding:0 14px 20px}
+    .view{display:none}.view.active{display:block}
+    .toolbar{display:flex;gap:10px;margin:8px 0 14px}
+    button,.btn{border:none;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:650;background:var(--accent);color:#fff}
+    button.secondary{background:#e9e9ed;color:#111}
+    button.danger{background:#fee9e7;color:var(--danger)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+    .card h3{margin:0 0 8px;font-size:18px}
+    .card p{margin:0;color:var(--sub);font-size:14px;line-height:1.5}
+    .list{display:flex;flex-direction:column;gap:10px}
+    .item{background:var(--card);border-radius:16px;padding:14px}
+    .item-title{font-size:16px;font-weight:700;margin-bottom:6px}
+    .item-meta{font-size:13px;color:var(--sub);white-space:pre-wrap}
+    .item-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .item-actions button{padding:8px 11px;border-radius:10px;font-size:13px}
+    .empty{padding:34px 18px;text-align:center;color:var(--sub);background:var(--card);border-radius:18px}
+    nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));height:70px;background:rgba(255,255,255,.94);backdrop-filter:blur(20px);border-radius:22px;display:grid;grid-template-columns:repeat(5,1fr);box-shadow:0 8px 32px rgba(0,0,0,.12);z-index:5}
+    nav button{background:transparent;color:var(--sub);padding:8px 2px;border-radius:16px;font-size:11px;font-weight:600;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px}
+    nav button.active{color:#111}
+    nav .icon{font-size:21px;line-height:1}
+    dialog{border:none;border-radius:22px;padding:0;width:min(92vw,520px);background:#fff}
+    dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(3px)}
+    .modal{padding:18px}
+    .modal h2{margin:0 0 14px;font-size:22px}
+    label{display:block;font-size:13px;color:var(--sub);margin:12px 0 6px}
+    input,textarea,select{width:100%;border:1px solid var(--line);border-radius:13px;padding:12px 13px;font-size:16px;background:#fff;color:#111}
+    textarea{min-height:150px;resize:vertical}
+    .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+    .section-title{font-size:13px;color:var(--sub);text-transform:none;margin:16px 2px 8px}
+    .notice{font-size:13px;line-height:1.55;color:var(--sub);background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+    .search{margin-bottom:12px}
+    @media (max-width:360px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<header>
+  <h1 id="pageTitle">卫明音乐工作台</h1>
+  <div class="subtitle" id="pageSubtitle">你的本地音乐创作中心</div>
+</header>
+
+<main>
+  <section class="view active" id="home">
+    <div class="notice">所有内容仅保存在当前 iPhone 的 Safari 本地。不要清除网站数据；重要内容请定期导出备份。</div>
+    <div class="grid">
+      <div class="card" onclick="showView('projects')"><h3>歌曲项目</h3><p>集中管理歌曲、状态与创作备注。</p></div>
+      <div class="card" onclick="showView('lyrics')"><h3>歌词</h3><p>保存不同版本，随时复制和修改。</p></div>
+      <div class="card" onclick="showView('prompts')"><h3>提示词库</h3><p>保存 Suno、即梦、修图等提示词。</p></div>
+      <div class="card" onclick="showView('ideas')"><h3>灵感记录</h3><p>快速记下一句话、一个想法。</p></div>
+    </div>
+    <div class="section-title">数据管理</div>
+    <div class="card">
+      <div class="toolbar">
+        <button class="secondary" onclick="exportData()">导出备份</button>
+        <label class="btn secondary" style="display:inline-block;margin:0;cursor:pointer">导入备份
+          <input type="file" id="importFile" accept=".json" hidden onchange="importData(event)" />
+        </label>
+      </div>
+      <p>备份文件可保存到“文件”App。换手机或清理浏览器前，先导出。</p>
+    </div>
+  </section>
+
+  <section class="view" id="projects">
+    <div class="toolbar"><button onclick="openEditor('projects')">＋ 新建项目</button></div>
+    <div class="list" id="projectsList"></div>
+  </section>
+
+  <section class="view" id="lyrics">
+    <div class="toolbar"><button onclick="openEditor('lyrics')">＋ 新建歌词</button></div>
+    <input class="search" id="lyricsSearch" placeholder="搜索歌词标题或内容" oninput="renderAll()" />
+    <div class="list" id="lyricsList"></div>
+  </section>
+
+  <section class="view" id="prompts">
+    <div class="toolbar"><button onclick="openEditor('prompts')">＋ 新建提示词</button></div>
+    <input class="search" id="promptsSearch" placeholder="搜索提示词" oninput="renderAll()" />
+    <div class="list" id="promptsList"></div>
+  </section>
+
+  <section class="view" id="ideas">
+    <div class="toolbar"><button onclick="openEditor('ideas')">＋ 记录灵感</button></div>
+    <div class="list" id="ideasList"></div>
+  </section>
+</main>
+
+<nav>
+  <button class="active" data-view="home" onclick="showView('home')"><span class="icon">⌂</span>首页</button>
+  <button data-view="projects" onclick="showView('projects')"><span class="icon">♪</span>项目</button>
+  <button data-view="lyrics" onclick="showView('lyrics')"><span class="icon">文</span>歌词</button>
+  <button data-view="prompts" onclick="showView('prompts')"><span class="icon">✦</span>提示词</button>
+  <button data-view="ideas" onclick="showView('ideas')"><span class="icon">✎</span>灵感</button>
+</nav>
+
+<dialog id="editor">
+  <form class="modal" method="dialog" onsubmit="saveItem(event)">
+    <h2 id="editorTitle">新建</h2>
+    <input type="hidden" id="editType" />
+    <input type="hidden" id="editId" />
+    <div id="projectFields">
+      <label>项目名称</label><input id="projectTitle" />
+      <label>状态</label>
+      <select id="projectStatus"><option>构思中</option><option>创作中</option><option>制作中</option><option>已完成</option></select>
+      <label>备注</label><textarea id="projectContent"></textarea>
+    </div>
+    <div id="textFields" style="display:none">
+      <label>标题</label><input id="textTitle" />
+      <label>内容</label><textarea id="textContent"></textarea>
+    </div>
+    <div id="promptFields" style="display:none">
+      <label>标题</label><input id="promptTitle" />
+      <label>分类</label><select id="promptCategory"><option>Suno</option><option>即梦</option><option>照片修复</option><option>视频</option><option>其他</option></select>
+      <label>提示词</label><textarea id="promptContent"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="secondary" onclick="editor.close()">取消</button>
+      <button type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const KEY='weiming_music_studio_v1';
+let db = JSON.parse(localStorage.getItem(KEY) || '{"projects":[],"lyrics":[],"prompts":[],"ideas":[]}');
+
+function persist(){ localStorage.setItem(KEY, JSON.stringify(db)); renderAll(); }
+function nowText(){ return new Date().toLocaleString('zh-CN',{hour12:false}); }
+function esc(s=''){ return s.replace(/[&<>"']/g,m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+  const map={home:['卫明音乐工作台','你的本地音乐创作中心'],projects:['歌曲项目','按歌曲集中管理'],lyrics:['歌词','保存和整理不同版本'],prompts:['提示词库','常用提示词一键复制'],ideas:['灵感记录','随时记下创作想法']};
+  pageTitle.textContent=map[id][0]; pageSubtitle.textContent=map[id][1];
+  renderAll();
+}
+function openEditor(type,id=''){
+  editType.value=type; editId.value=id;
+  projectFields.style.display=type==='projects'?'block':'none';
+  textFields.style.display=(type==='lyrics'||type==='ideas')?'block':'none';
+  promptFields.style.display=type==='prompts'?'block':'none';
+  editorTitle.textContent=(id?'编辑':'新建')+({projects:'项目',lyrics:'歌词',prompts:'提示词',ideas:'灵感'}[type]);
+  [...editor.querySelectorAll('input:not([type=hidden]),textarea')].forEach(x=>x.value='');
+  if(id){
+    const item=db[type].find(x=>x.id===id);
+    if(type==='projects'){ projectTitle.value=item.title; projectStatus.value=item.status; projectContent.value=item.content; }
+    if(type==='lyrics'||type==='ideas'){ textTitle.value=item.title; textContent.value=item.content; }
+    if(type==='prompts'){ promptTitle.value=item.title; promptCategory.value=item.category; promptContent.value=item.content; }
+  }
+  editor.showModal();
+}
+function saveItem(e){
+  e.preventDefault();
+  const type=editType.value,id=editId.value||crypto.randomUUID();
+  let item={id,updated:nowText()};
+  if(type==='projects') item={...item,title:projectTitle.value.trim(),status:projectStatus.value,content:projectContent.value.trim()};
+  if(type==='lyrics'||type==='ideas') item={...item,title:textTitle.value.trim(),content:textContent.value.trim()};
+  if(type==='prompts') item={...item,title:promptTitle.value.trim(),category:promptCategory.value,content:promptContent.value.trim()};
+  if(!item.title){ alert('请填写标题'); return; }
+  const idx=db[type].findIndex(x=>x.id===id);
+  if(idx>=0) db[type][idx]=item; else db[type].unshift(item);
+  persist(); editor.close();
+}
+function removeItem(type,id){
+  if(confirm('确定删除吗？')){ db[type]=db[type].filter(x=>x.id!==id); persist(); }
+}
+async function copyText(text){
+  await navigator.clipboard.writeText(text); alert('已复制');
+}
+function render(type,listId,filter=''){
+  const el=document.getElementById(listId);
+  const items=db[type].filter(x=>((x.title||'')+' '+(x.content||'')).toLowerCase().includes(filter.toLowerCase()));
+  if(!items.length){el.innerHTML='<div class="empty">还没有内容</div>';return;}
+  el.innerHTML=items.map(x=>{
+    let meta='';
+    if(type==='projects') meta='<b>'+esc(x.status)+'</b><br>'+esc(x.content||'');
+    else if(type==='prompts') meta='<b>'+esc(x.category)+'</b><br>'+esc(x.content||'');
+    else meta=esc(x.content||'');
+    const copy=(type==='projects')?'':`<button class="secondary" onclick='copyText(${JSON.stringify(x.content||"")})'>复制</button>`;
+    return `<div class="item">
+      <div class="item-title">${esc(x.title)}</div>
+      <div class="item-meta">${meta}</div>
+      <div class="item-meta" style="margin-top:8px">更新：${esc(x.updated||'')}</div>
+      <div class="item-actions">${copy}<button class="secondary" onclick="openEditor('${type}','${x.id}')">编辑</button><button class="danger" onclick="removeItem('${type}','${x.id}')">删除</button></div>
+    </div>`;
+  }).join('');
+}
+function renderAll(){
+  render('projects','projectsList');
+  render('lyrics','lyricsList',lyricsSearch?.value||'');
+  render('prompts','promptsList',promptsSearch?.value||'');
+  render('ideas','ideasList');
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='卫明音乐工作台备份.json';a.click();URL.revokeObjectURL(a.href);
+}
+function importData(e){
+  const file=e.target.files[0]; if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const x=JSON.parse(r.result); if(!x.projects||!x.lyrics||!x.prompts||!x.ideas)throw 0; db=x; persist(); alert('导入成功');}catch{alert('备份文件无效');}};
+  r.readAsText(file);
+}
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+renderAll();
+</script>
+</body>
+</html>
